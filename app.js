@@ -397,6 +397,24 @@
   let currentMealRows = [];
   let applyingRatios = false;
 
+  // 教學分頁與測試共用同一套公式
+  globalThis.DMEducationEngine = {
+    activityOptions,
+    glucoseOptions,
+    bodyAdjustments,
+    scenarios,
+    meals,
+    EX,
+    suggestRatios,
+    calculate,
+    quantityForScenario,
+    scenarioExchangeKcal,
+    kcalMismatch,
+    calculateIbw,
+    bodyKeyFromBmi,
+    renalStage,
+  };
+
   document.addEventListener("DOMContentLoaded", init);
 
   function init() {
