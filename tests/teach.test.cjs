@@ -130,10 +130,33 @@ test("calculation questions agree with the engine", () => {
   assert.equal(Math.round((oyster.meal.protein / oyster.food.protein) * 10) / 10, 1.9);
   assert.equal(oyster.meal.grains / oyster.food.grains, 1.25);
 
-  // 第 18 題：公式沒有熱量下限
+  // 第 18 題：仍算出 800 kcal，但會提醒
   const bed = calc({ sex: "female", age: 70, height: 150, weight: 70, activityKey: "bed", bodyAdjust: "auto", a1c: 8, egfr: 70, glucoseKey: "fair", renalTreatment: "none" });
   assert.equal(bed.totalKcal, 800);
   assert.equal(Math.round(bed.totalKcal / bed.ibw), 17);
+});
+
+test("kcal alerts follow the stated thresholds", () => {
+  const alerts = (state) => [...E.kcalAlerts(calc(state))].map((a) => a.level);
+  const bed = { sex: "female", age: 70, height: 150, weight: 70, activityKey: "bed", bodyAdjust: "auto", a1c: 8, egfr: 70, glucoseKey: "fair", renalTreatment: "none" };
+  assert.deepEqual(alerts(bed), ["danger"]);
+  const base = (item, patch = {}) => ({ ...caseById(item).base, ...patch });
+  assert.deepEqual(alerts(base("newly")), ["warn"]);
+  assert.deepEqual(alerts(base("newly", { activityKey: "usual" })), []);
+  assert.deepEqual(alerts(base("nightmarket")), []);
+  assert.deepEqual(alerts(base("dkd")), ["warn", "warn"]);
+  assert.deepEqual(alerts(base("dkd", { bodyAdjust: "normal" })), []);
+  assert.deepEqual(alerts(base("dialysis")), []);
+  assert.deepEqual(alerts(base("frail")), ["warn"]);
+  assert.deepEqual(alerts(base("frail", { bodyAdjust: "normal" })), ["warn"]);
+  assert.deepEqual(alerts(base("hypo")), []);
+  // 女性 1200 kcal 不提醒，1000 kcal 算極低熱量
+  const fixed = (totalKcal, sex) => [...E.kcalAlerts({ totalKcal, ibw: 50, sex, renal: { level: 1 } })].map((a) => a.level);
+  assert.deepEqual(fixed(1200, "female"), []);
+  assert.deepEqual(fixed(1150, "female"), ["warn"]);
+  assert.deepEqual(fixed(1000, "female"), ["danger"]);
+  assert.deepEqual(fixed(1500, "male"), []);
+  assert.deepEqual(fixed(NaN, "male"), []);
 });
 
 test("mind map constants agree with the engine", () => {
@@ -148,7 +171,7 @@ test("mind map constants agree with the engine", () => {
 
 test("page wires up the tabs and loads scripts in order", () => {
   const html = readFileSync(join(root, "index.html"), "utf8");
-  for (const id of ["tab-tool", "tab-cases", "tab-quiz", "tab-map", "view-tool", "view-cases", "view-quiz", "view-map", "case-list", "quiz-list", "quiz-filter", "quiz-score", "quiz-reset", "map-body", "demo-banner", "demo-banner-text", "demo-clear", "toolActions"]) {
+  for (const id of ["tab-tool", "tab-cases", "tab-quiz", "tab-map", "view-tool", "view-cases", "view-quiz", "view-map", "case-list", "quiz-list", "quiz-filter", "quiz-score", "quiz-reset", "map-body", "demo-banner", "demo-banner-text", "demo-clear", "toolActions", "kcalAlerts"]) {
     assert.ok(html.includes(`id="${id}"`), `missing #${id}`);
   }
   const order = ["app.js", "teach-content.js", "teach.js"].map((name) => html.indexOf(`src="${name}`));

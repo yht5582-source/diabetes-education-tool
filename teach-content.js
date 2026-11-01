@@ -3,6 +3,7 @@
 
   const SOURCES = {
     ada5: { label: "ADA 2026 第 5 章", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12690188/", cite: "American Diabetes Association. Facilitating Positive Health Behaviors and Well-being. Diabetes Care 2026;49(Suppl 1):S89–S131." },
+    ada8: { label: "ADA 2026 第 8 章", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12690172/", cite: "American Diabetes Association. Obesity and Weight Management. Diabetes Care 2026;49(Suppl 1):S166–S182." },
     ada6: { label: "ADA 2026 第 6 章", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12690178/", cite: "American Diabetes Association. Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises. Diabetes Care 2026;49(Suppl 1):S132–S149." },
     ada11: { label: "ADA 2026 第 11 章", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12690176/", cite: "American Diabetes Association. Chronic Kidney Disease and Risk Management. Diabetes Care 2026;49(Suppl 1):S246–S260." },
     ada13: { label: "ADA 2026 第 13 章", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12690186/", cite: "American Diabetes Association. Older Adults. Diabetes Care 2026;49(Suppl 1):S277–S296." },
@@ -33,12 +34,12 @@
         "A1C 8.0% 落在「尚可」，醣類 45%：1350 kcal 約 152 g。",
       ],
       plan: [
-        "先以久坐起算，追蹤體重再調整。減重目標至少 5–7%，也就是 4.3–6 kg，任何幅度的減重都有幫助。",
+        "久坐算出的 1350 kcal 低於 ADA 一般男性 1500–1800 kcal 的範圍，工具會跳提醒。依他 86 kg 的體重與可行性決定是否上修，追蹤體重再調整。減重目標至少 5–7%，也就是 4.3–6 kg。",
         "第一步換掉含糖飲料，改喝水或無糖飲料；主食挑高纖、少加工，纖維至少 14 g/1000 kcal，1350 kcal 約 19 g。",
         "用便當具體示範：飯約八分碗、主菜約八分掌心、熟青菜一碗。",
       ],
       pitfall: "把 40–50% 的醣類比例當成指引數字。ADA 明言沒有理想的三大營養素比例，這裡只是原 Excel 的起始值，要依飲食型態與血糖紀錄個別化。",
-      src: ["ada5", "bmi"],
+      src: ["ada5", "ada8", "bmi"],
     },
     {
       id: "nightmarket",
@@ -90,7 +91,7 @@
         "蛋白質不要再往下壓：ADA 與 KDIGO 都用 0.8 g/kg，ADA 明言不建議更低；KDOQI 2020 的範圍是 0.6–0.8 g/kg，屬專家意見。",
         "以冬粉、米粉等低氮澱粉補足熱量；KDIGO 建議鈉 <2 g/day（相當於食鹽 <5 g），湯不喝。鉀、磷依抽血結果調整。",
       ],
-      pitfall: "工具的提示寫著「腎功能異常時熱量不單純下修」，但自動模式仍會扣 250 kcal。腎病個案要主動檢查 kcal/kg，必要時手動改體位。",
+      pitfall: "自動模式仍會扣 250 kcal。工具現在會在低於 25 kcal/kg IBW 時提醒，但不會替你改數字，腎病個案要自己判斷是否手動改體位。",
       src: ["kdigo", "ada11", "molina", "isrnm"],
     },
     {
@@ -132,7 +133,7 @@
       ],
       read: [
         "年齡只顯示在摘要，完全不影響計算。BMI 24.2 剛過切點，加上非意圖性體重下降，自動扣熱量方向是錯的。",
-        "自動 1150 kcal 約 20.5 kcal/kg IBW；改「正常」後 1400 kcal 約 25 kcal/kg。",
+        "自動 1150 kcal 約 20.5 kcal/kg IBW，工具會跳熱量提醒；改「正常」後 1400 kcal 約 25 kcal/kg，仍低於 ADA 一般男性範圍，所以提醒不會消失，要看實際攝取與體重追蹤。",
         "ADA 對中等或複雜健康狀態的長者建議 A1C <8.0%，他目前已接近目標，重點轉為避免低血糖。",
       ],
       plan: [
@@ -141,7 +142,7 @@
         "衛教對象包含照顧者，把低血糖處理和份量做法教給女兒。",
       ],
       pitfall: "只看 A1C 想把血糖壓更低。對這位長者，飲食限制與加強治療都可能增加低血糖和體重流失。",
-      src: ["ada13", "ada6"],
+      src: ["ada13", "ada6", "ada8"],
     },
     {
       id: "hypo",
@@ -189,7 +190,7 @@
     { level: "高階", stem: "食物卡片顯示大腸煎盤粿「標示 750 kcal，依份數換算 515 kcal」。應如何處理？", options: ["回頭核對來源，再決定衛教數字", "取平均值 632 kcal", "一律採較低值", "刪除醣量欄位"], answer: 0, why: "差異 >15% 代表標示或份數至少有一個有問題。本工具未取得原始 PDF，所以只提示、不自動修正。", src: [] },
     { level: "高階", stem: "透析個案 A1C 7.2%、正在打紅血球生成素。判讀血糖控制最恰當的是？", options: ["A1C 最準確，不需其他資料", "透析者 A1C 一定偏高", "只看空腹血糖就好", "A1C 可靠度低且可能偏低，搭配血糖紀錄或 CGM"], answer: 3, why: "KDIGO：G4–G5 尤其透析者 A1C 可靠度低；貧血、輸血與紅血球生成素使其偏低。CGM 的 GMI 可作參考。", src: ["kdigo", "ada11"] },
     { level: "高階", stem: "82 歲、半年掉 4 kg、BMI 24.2、A1C 8.0%、用 sulfonylurea 且有疑似低血糖。最合理的是？", options: ["體位改「正常」、確保蛋白質 ≥0.8 g/kg，並請醫師檢視用藥", "照自動結果少吃 250 kcal", "目標改 A1C <6.5%", "以低醣飲食取代用藥"], answer: 0, why: "工具公式沒有年齡。ADA 對複雜健康狀態長者建議 A1C <8.0%，並注意營養不良風險。", src: ["ada13"] },
-    { level: "高階", stem: "女性 150 cm、70 kg、臥床，工具算出 800 kcal/day。正確的理解是？", options: ["這是指引建議的減重處方", "女性最低就是 800 kcal", "BMI 高所以愈低愈好", "公式沒有熱量下限，此結果不可直接使用，須個別評估"], answer: 3, why: "48×22−250≈800 kcal，只有 17 kcal/kg IBW。工具沒有設下限，低熱量飲食應由專業人員個別評估與監測。", src: [] },
+    { level: "高階", stem: "女性 150 cm、70 kg、臥床，工具算出 800 kcal/day。正確的理解是？", options: ["這是指引建議的減重處方", "女性最低就是 800 kcal", "BMI 高所以愈低愈好", "已落在極低熱量範圍，工具會提醒，不可直接使用，須個別評估"], answer: 3, why: "48×22−250≈800 kcal，只有 17 kcal/kg IBW。ADA：800–1000 kcal/day 僅限經挑選的個案，由受訓人員在醫療場所密切監測。工具只提醒、不改數字；ADA 也沒有訂絕對下限。", src: ["ada8"] },
     { level: "高階", stem: "第 1 型糖尿病、固定胰島素劑量、A1C 6.6% 但反覆低血糖、常跳早餐。飲食衛教的重點是？", options: ["A1C 已達標，不需調整", "每天醣量與進食時間一致，並請醫師檢視劑量", "把早餐醣量全部移到晚餐", "完全不吃醣類"], answer: 1, why: "ADA Rec 5.28：固定胰島素劑量者應維持一致的醣量與時間。工具的「良好」只看 A1C 帶入，要人工判斷低血糖。", src: ["ada5", "ada6"] },
     { level: "高階", stem: "國健署代換表註明，糖尿病或低蛋白飲食計算主食蛋白質時，米食與麵食分別以幾公克計？本工具又如何處理？", options: ["都是 2 g；工具相同", "米 2.5 g、麵 1.5 g；工具有區分", "米 1.5 g、麵 2.5 g；工具一律以 2 g 計", "都不計蛋白質"], answer: 2, why: "工具不分米麵，一律 2 g。腎病個案若以麵食為主，蛋白質會略為低估，需由營養師校正。", src: ["exch"] },
   ];
@@ -198,7 +199,7 @@
     center: ["糖尿病飲食衛教", "評估→計算→代換→追蹤"],
     branches: [
       { title: "1 先評估", color: "#16736f", leaves: ["身高、體重、近期體重變化", "A1C 加低血糖紀錄", "eGFR、是否透析", "用藥：胰島素、sulfonylurea", "平日活動，不是週末活動", "飲食習慣與誰準備三餐"] },
-      { title: "2 算熱量", color: "#a65222", leaves: ["男 IBW＝(身高−80)×0.7", "女 IBW＝(身高−70)×0.6", "臥床 22／久坐 25／一般 30／中高 35 kcal/kg", "過輕 +200；過重、肥胖 −250", "BMI 切點 18.5／24／27", "無下限、無年齡：要人工檢查"] },
+      { title: "2 算熱量", color: "#a65222", leaves: ["男 IBW＝(身高−80)×0.7", "女 IBW＝(身高−70)×0.6", "臥床 22／久坐 25／一般 30／中高 35 kcal/kg", "過輕 +200；過重、肥胖 −250", "BMI 切點 18.5／24／27", "熱量偏低會提醒；年齡不進公式"] },
       { title: "3 分配營養素", color: "#3a8f68", leaves: ["醣類：良好 50%、尚可 45%、不佳 40%（起始值）", "ADA：沒有理想比例", "蛋白質：一般 20% 熱量", "CKD G3–G5：0.8 g/kg IBW", "透析：1.0–1.2 g/kg，工具取 1.1", "高品質高纖醣，纖維 ≥14 g/1000 kcal"] },
       { title: "4 排三餐份數", color: "#b8860b", leaves: ["起始 25／37.5／37.5", "血糖不佳 30／35／35，降晚餐負荷", "中高活動 30／40／30", "全穀：醣 15 g、蛋白 2 g、70 kcal", "中脂豆魚蛋肉：蛋白 7 g、75 kcal", "水果 1 份：主食減 1 份"] },
       { title: "5 外食代換", color: "#b94d44", leaves: ["份量＝主食、蛋白、熱量取最小", "以 1/4 份捨去，偏保守", "油脂超量另外提醒", "熱量差異 >15% 要核對來源", "換掉含糖飲料，湯汁少喝", "一般鈉 <2300 mg；CKD <2 g"] },

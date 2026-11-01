@@ -410,6 +410,7 @@
     quantityForScenario,
     scenarioExchangeKcal,
     kcalMismatch,
+    kcalAlerts,
     calculateIbw,
     bodyKeyFromBmi,
     renalStage,
@@ -508,6 +509,7 @@
     const results = calculate(state);
     currentMealRows = results.meals;
     renderMetrics(results, suggestion);
+    renderKcalAlerts(results);
     renderMeals(results);
     renderScenario();
     renderSummary(results, suggestion);
@@ -690,6 +692,33 @@
     };
   }
 
+  // 只提醒、不改數字。ADA 2026 第 8 章：一般女性 1200–1500、男性 1500–1800 kcal/day；
+  // 800–1000 kcal/day 屬極低熱量飲食。ADA 未訂絕對下限，CKD 25 kcal/kg 為文獻二手引述。
+  function kcalAlerts(results) {
+    const { totalKcal, ibw, sex, renal } = results;
+    if (!Number.isFinite(totalKcal)) return [];
+    const alerts = [];
+    const usualLow = sex === "male" ? 1500 : 1200;
+    if (totalKcal <= 1000) {
+      alerts.push({
+        level: "danger",
+        text: `${totalKcal} kcal/day 已落在極低熱量範圍（ADA：800–1000 kcal/day 僅限經挑選的個案，由受訓人員在醫療場所密切監測）。請勿直接衛教，須個別評估。`,
+      });
+    } else if (totalKcal < usualLow) {
+      alerts.push({
+        level: "warn",
+        text: `${totalKcal} kcal/day 低於 ADA 一般${sex === "male" ? "男性 1500–1800" : "女性 1200–1500"} kcal/day 的減重範圍，請依原本體重、食慾與營養狀況確認是否上修。`,
+      });
+    }
+    if (renal.level >= 3 && Number.isFinite(ibw) && totalKcal / ibw < 25) {
+      alerts.push({
+        level: "warn",
+        text: `腎功能異常：目前約 ${formatNumber(totalKcal / ibw, 1)} kcal/kg IBW，低於文獻常引的 CKD 25–35 kcal/kg，可評估將體位調整改為「正常」。`,
+      });
+    }
+    return alerts;
+  }
+
   function calculateIbw(sex, height) {
     if (!Number.isFinite(height)) return NaN;
     if (sex === "male") return roundOne((height - 80) * 0.7);
@@ -769,6 +798,15 @@
       ratioCheck.textContent = `合計 ${formatNumber(results.ratioSum, 1)}%`;
       ratioCheck.classList.add(Math.abs(results.ratioSum - 100) > 5 ? "danger" : "warn");
     }
+  }
+
+  function renderKcalAlerts(results) {
+    const box = document.getElementById("kcalAlerts");
+    const alerts = kcalAlerts(results);
+    box.hidden = alerts.length === 0;
+    box.innerHTML = alerts
+      .map((alert) => `<p class="kcal-alert ${alert.level}"><strong>熱量提醒</strong>${escapeHtml(alert.text)}</p>`)
+      .join("");
   }
 
   function renderMeals(results) {
@@ -935,6 +973,7 @@
       `個案：${results.patientId || "未填"}，${results.sex === "male" ? "男" : "女"}，${formatNumber(results.age, 0)}歲`,
       `身高/體重：${formatNumber(results.height, 1)} cm / ${formatNumber(results.weight, 1)} kg，BMI ${formatNumber(results.bmi, 1)}（${bodyAdjustments[results.bodyKey].label}）`,
       `估算：每日 ${formatNumber(results.totalKcal, 0)} kcal，醣量 ${formatNumber(results.dailyCarb, 0)} g/day（${formatNumber(results.glucose.carbRatio * 100, 0)}%），蛋白質約 ${formatNumber(results.dailyProtein, 0)} g/day（${results.proteinPlan.note}）`,
+      ...kcalAlerts(results).map((alert) => `熱量提醒：${alert.text}`),
       `腎功能：${results.renal.label}，${results.renal.note}`,
       `三餐配比：早餐 ${formatNumber(results.meals[0].ratio, 1)}%、午餐 ${formatNumber(results.meals[1].ratio, 1)}%、晚餐 ${formatNumber(results.meals[2].ratio, 1)}%。${suggestion.reason}`,
       "",
